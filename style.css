@@ -504,7 +504,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 
 .lab-layout {
   max-width: 1280px; margin: 0 auto; padding: 0 28px;
-  display: grid; grid-template-columns: 180px 1fr 300px; gap: 22px;
+  display: grid; grid-template-columns: 180px minmax(0, 1fr) 300px; gap: 22px;
   align-items: start;
 }
 
@@ -1913,7 +1913,7 @@ input.is-hand-hovered {
   .hero-stats { justify-content: center; }
   .feature-grid { grid-template-columns: repeat(2, 1fr); }
   .experiment-grid { grid-template-columns: repeat(2, 1fr); }
-  .lab-layout { grid-template-columns: 120px 1fr; gap: 14px; }
+  .lab-layout { grid-template-columns: 120px minmax(0, 1fr); gap: 14px; }
   .lab-sidebar { grid-column: 1 / -1; }
   .chemical-shelf { max-height: calc(100vh - var(--header-h) - 24px); }
   .lab-bench-header { gap: 10px 14px; }
@@ -1952,7 +1952,7 @@ input.is-hand-hovered {
   }
   .feature-grid { grid-template-columns: 1fr; }
   .experiment-grid { grid-template-columns: 1fr; padding: 0 16px; }
-  .lab-layout { grid-template-columns: 1fr; padding: 0 16px; }
+  .lab-layout { grid-template-columns: minmax(0, 1fr); padding: 0 16px; }
 
   /* The shelf becomes a horizontally-scrolling sticky strip pinned under
      the header, instead of a tall column — so it never pushes the bench
@@ -2251,6 +2251,20 @@ input.is-hand-hovered {
 @media (max-width: 680px) {
   .lab-sidebar { order: 3; }
 }
+
+/* ------------------------------------------------------------------
+   NO SIDEWAYS BLOW-OUT
+   A grid/flex item can't shrink below its content unless it is allowed to. On phones the shelf is a horizontal
+   strip of ~15 bottles inside a NON-scrolling card, so the single grid column used to stretch to the strip's full
+   length (~1500px): the bench, board and selector were all that wide and the phone zoomed the whole page out.
+   (`minmax(0, 1fr)` above + this rule keep every column at the screen's width; the strip scrolls inside itself.)
+------------------------------------------------------------------ */
+.lab-layout > * { min-width: 0; max-width: 100%; }
+/* safety net: whatever else might overflow can no longer make the page wider than the screen
+   (`clip`, unlike `hidden`, doesn't break the sticky shelf/header) */
+.page { overflow-x: clip; }
+/* long student names must not stretch a leaderboard row */
+.leaderboard-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ------------------------------------------------------------------
    16. FIRST-VISIT TUTORIAL
